@@ -1,4 +1,3 @@
-"""Second-stage results of the paper: LUNA16 test set (Tables 6, 7, 9) and LNDb (Table 11, without MONAI RetinaNet)."""
 import gc
 import json
 import sys
@@ -71,7 +70,6 @@ def load_model(name, seed, device):
 
 @torch.no_grad()
 def predict_flips(model, x, device, use_amp):
-    """(8, B) logits, one row per flip."""
     x = torch.nan_to_num(x).to(device, non_blocking=True)
     with torch.autocast(device_type='cuda', enabled=use_amp):
         return torch.stack([model(torch.flip(x, dims) if dims else x).float().view(-1) for dims in FLIPS]).cpu()
@@ -83,7 +81,6 @@ def p_two_sided(diff):
     return min(max(2 * min((diff <= 0).mean(), (diff >= 0).mean()), 1 / len(diff)), 1.0)
 
 def report(title, results, pairs, prefix):
-    """results: name -> (CPM, sensitivities, bootstrap CPMs)"""
     print(f'\n{title}')
     print(f"{'model':<22}" + ''.join(f'{r:>7g}' for r in FP_RATES) + f"{'CPM':>8}{'95% CI':>18}")
     rows, pair_rows = [], []
@@ -107,8 +104,6 @@ def cpm_of(d, score):
     return froc(np.asarray(score), d['eval_label'].to_numpy(), d['nodule_id'].to_numpy(), 'test')
 
 def bootstrap_cpm(d, scores, rng):
-    """CPM per bootstrap sample of scans, the same samples for every score (so differences are paired).
-    Nodules no candidate reaches keep their share of the denominator."""
     keep = d['eval_label'].notna().to_numpy()
     y = d['eval_label'].to_numpy()[keep] == 1
     codes = pd.factorize(d['nodule_id'][keep])[0]
@@ -207,7 +202,6 @@ def load_lndb_volume(path, stored_spacing=None):
     return ((np.clip(parenchyma, HU_MIN, HU_MAX) - HU_MIN) / (HU_MAX - HU_MIN)).astype(np.float32), spacing_xyz
 
 def score_lndb(device, use_amp):
-    """Adds the second-stage scores to every LNDb candidate, resumable."""
     with open(LNDB_CANDIDATES) as f:
         per_scan = json.load(f)
     if LNDB_SCORES.exists():
@@ -269,7 +263,6 @@ def lndb_cpm(scores, is_nod, keys, n_scans, n_nod):
     return sens.mean(), sens
 
 def lndb_froc(df, names, n_by_scan):
-    """name -> (CPM, sensitivities, bootstrap CPMs), the same scan samples for every score."""
     uids = sorted(n_by_scan)
     d = df.explode('nodules').reset_index(drop=True)                    # a candidate on 2 nodules -> 2 rows
     scan = d.uid.map({u: i for i, u in enumerate(uids)}).to_numpy()

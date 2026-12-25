@@ -1,4 +1,3 @@
-"""First-stage results of the paper on the LUNA16 test set (Tables 4 and 5), from the corrected candidate labels."""
 import json
 import numpy as np
 import pandas as pd

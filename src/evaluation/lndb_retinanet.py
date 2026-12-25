@@ -1,6 +1,3 @@
-"""MONAI RetinaNet (LUNA16-trained lung_nodule_ct_detection bundle) on LNDb, on the same reference nodules and ignore
-regions as our pipeline: Table 11 and the strict comparison. Run after eval_all.py; needs torch 2.7.1 and monai 1.5.2.
-"""
 import gc
 import json
 import numpy as np
@@ -62,7 +59,6 @@ def load_detector(device):
 
 @torch.no_grad()
 def detect(detector, window_voxels, path, device, use_amp):
-    """Boxes (center xyz + size whd, world mm, LPS) and scores."""
     img = PRE({'image': str(path)})['image']
     with torch.autocast(device_type='cuda', enabled=use_amp):
         pred = detector([img.to(device)], use_inferer=img[0].numel() >= window_voxels)[0]
@@ -73,8 +69,6 @@ def detect(detector, window_voxels, path, device, use_amp):
 
 # -- matching to the reference nodules --
 def match_detections(boxes, scores, image, labeled, counted, sizes, ignore):
-    """A detection hits a reference nodule if its center lies in the nodule or within the nodule's
-    equivalent-sphere radius of its centroid; one that hits nothing but lies in an ignore region is ignored."""
     n_native = np.array(image.GetSize()[::-1])
     s_zyx = n_native * np.array(image.GetSpacing())[::-1] / np.array(labeled.shape)
     centroids = np.array(ndimage.center_of_mass(labeled > 0, labeled, counted)).reshape(-1, 3)
@@ -94,7 +88,6 @@ def match_detections(boxes, scores, image, labeled, counted, sizes, ignore):
 
 
 def detect_lndb(n_by_scan, device, use_amp):
-    """RetinaNet detections of every LNDb scan, matched to the reference nodules, resumable."""
     detections = {}
     if DETECTIONS.exists():
         with open(DETECTIONS) as f:

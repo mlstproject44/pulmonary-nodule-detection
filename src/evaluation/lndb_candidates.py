@@ -1,6 +1,3 @@
-"""First stage on LNDb: U-Net candidates matched to the reader contours, and Table 10. Run before eval_all.py and
-lndb_retinanet.py, which read the candidates and the reference counts from LNDB_CANDIDATES.
-"""
 import gc
 import json
 import sys
@@ -58,7 +55,6 @@ def add_sphere(mask, center_zyx, r_mm, spacing_xyz):
         ((zz - c[0]) / r[0]) ** 2 + ((yy - c[1]) / r[1]) ** 2 + ((xx - c[2]) / r[2]) ** 2 <= 1.0)
 
 def is_ignored_finding(f):
-    """Non-nodules, and nodules with an equivalent diameter below 3 mm or without a valid volume."""
     if int(f['Nodule']) == 0:
         return True
     if 'Volume' not in f or int(f['Nodule']) != 1:
@@ -73,7 +69,6 @@ def resample_mask(mask, spacing_xyz):
     return ndimage.zoom(mask.astype(np.float32), (factor, 1.0, 1.0), order=0) > 0.5
 
 def build_reference(image, reader_masks, findings):
-    """Labelled reference volume, its counted labels with their sizes, and the ignore region, on the 1.25 mm grid."""
     spacing_xyz = np.array(image.GetSpacing())
     readers = []
     for rad_id, path in sorted(reader_masks):
@@ -97,7 +92,6 @@ def build_reference(image, reader_masks, findings):
     return labeled, counted, sizes[counted - 1], ignore
 
 def lndb_scans():
-    """uid -> path of the CT"""
     return {f"LNDb-{int(p.stem.split('-')[1]):04d}": p
             for p in sorted(Path(LNDB_DIR).rglob('LNDb-*.mhd')) if '_rad' not in p.stem}
 
@@ -125,8 +119,6 @@ def predict_logit_map(model, volume, device, use_amp):
     return (logit_sum / count).numpy()[:D, :H, :W]
 
 def find_candidates(logit_map, threshold, spacing_xyz, reference, counted, ignore):
-    """Connected regions above the threshold. A region hits every reference nodule it overlaps; one that hits
-    nothing but overlaps an ignore region is ignored."""
     labeled, _ = ndimage.label(logit_map > threshold)
     candidates = []
     for k, box in enumerate(ndimage.find_objects(labeled), 1):
