@@ -37,7 +37,6 @@ class Down(nn.Module):
 
 
 class CovarianceAttentionGate(nn.Module):
-    """Scales every skip channel by its mean absolute covariance with the decoder channels and a learned importance."""
     def __init__(self, gate_channels, skip_channels, covariance_dropout):
         super().__init__()
         self.norm_g = group_norm(gate_channels)

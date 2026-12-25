@@ -1,9 +1,3 @@
-"""Labels the candidates from extract_candidates.py against LUNA16 / LIDC, first match wins:
-    1. nodule       inside an annotations.csv nodule                     -> positive
-    2. ambiguous    inside a LIDC nodule mark < 3 mm or with < 3 readers -> not trained on, not scored
-    3. non_nodule   inside an explicit LIDC non-nodule mark              -> negative
-    4. background   everything else                                      -> negative
-"""
 import json
 import numpy as np
 import pandas as pd
@@ -43,7 +37,6 @@ def by_scan(df):
     return {uid: g for uid, g in df.groupby('seriesuid', sort=False)}
 
 def hit_index(points, centers, radii):
-    """Index of the nearest sphere containing each point, or -1."""
     out = np.full(len(points), -1, dtype=int)
     tree = cKDTree(centers)
     for i, idx in enumerate(tree.query_ball_point(points, r=float(radii.max()))):

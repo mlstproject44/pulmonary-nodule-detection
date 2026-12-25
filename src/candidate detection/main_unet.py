@@ -61,7 +61,6 @@ def build_optimizer(model):
     )
 
 def total_loss(logits, target, importances):
-    """Returns the total and its four terms, in the order of LOSSES."""
     pos_weight = torch.tensor([POS_WEIGHT], device=logits.device)
     bce = binary_cross_entropy_with_logits(logits, target, pos_weight=pos_weight)
 
@@ -82,7 +81,6 @@ def total_loss(logits, target, importances):
     return total, bce, focal, dice, soft_recall
 
 def confusion(pred, target):
-    """Voxel counts TP, FP, FN, TN."""
     target = target > 0.5
     return np.array([(pred & target).sum().item(), (pred & ~target).sum().item(),
                      (~pred & target).sum().item(), (~pred & ~target).sum().item()], dtype=np.float64)

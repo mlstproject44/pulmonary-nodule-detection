@@ -9,7 +9,6 @@ MIN_CROP_RATIO = 0.87
 
 
 class UNetPatchDataset(Dataset):
-    """96^3 patches from extract_patches.py: scan in [0, 1], mask 0 / 255."""
     def __init__(self, patch_dir, split, augment):
         self.split_dir = Path(patch_dir) / split
         self.augment = augment
@@ -48,7 +47,6 @@ def augment_patch(scan, mask):
 
 
 def get_dataloaders(patch_dir, batch_size, num_workers, positive_weight):
-    """positive_weight: sampling weight of a training patch with a nodule, the others get 1 - positive_weight."""
     train_ds = UNetPatchDataset(patch_dir, 'train', augment=True)
     val_ds = UNetPatchDataset(patch_dir, 'val', augment=False)
     test_ds = UNetPatchDataset(patch_dir, 'test', augment=False)

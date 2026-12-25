@@ -131,7 +131,6 @@ def component_features(logit_map, mask, spacing):
     }
 
 def extract_components(logit_map, spacing):
-    """Candidates as (label, features) pairs, and the label volume they were cut from."""
     labeled, n_labels = ndimage.label(logit_map > LOGIT_THRESHOLD)
     if n_labels == 0:
         return [], labeled

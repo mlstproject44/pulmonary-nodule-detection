@@ -1,7 +1,3 @@
-"""Corrects the labels of the flipped scans and applies the LUNA16 evaluation rule. Run after label_candidates.py.
-extract_candidates.py ignores the scan direction, so in scans with direction (-1, -1, 1) the world x and y of the
-candidates are mirrored about the origin. Crops are cut in voxel space and are not affected.
-"""
 import numpy as np
 import pandas as pd
 import SimpleITK as sitk
@@ -29,7 +25,6 @@ def find_flipped_scans():
     return flipped
 
 def relabel_scan(df, rows, nodules, excluded):
-    """Unflips the candidates of one scan and labels them again: nodule, excluded finding or background."""
     voxel, spacing = (df.loc[rows, [f'{name}_{a}' for a in 'xy']].to_numpy() for name in ('voxel', 'spacing'))
     df.loc[rows, CAND_XYZ[:2]] = df.loc[rows, CAND_XYZ[:2]].to_numpy() - 2 * spacing * voxel
     points = df.loc[rows, CAND_XYZ].to_numpy(float)
