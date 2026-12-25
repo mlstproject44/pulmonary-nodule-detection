@@ -1,6 +1,3 @@
-"""Lung segmentation: every voxel outside the lungs is set to -1000 HU. Run as a script it writes the LUNA16 volumes
-used by all later steps, eval_all.py and lndb_candidates.py apply the same function to LNDb.
-"""
 import numpy as np
 import SimpleITK as sitk
 from pathlib import Path
@@ -23,7 +20,6 @@ def largest_two(mask, labels, n):
     return np.argsort(sizes)[-2:] + 1
 
 def interior_air(air):
-    """Air that is not connected to the border of its slice."""
     interior = np.zeros_like(air)
     for i, air_slice in enumerate(air):
         labels, _ = ndimage.label(np.pad(air_slice, 1, constant_values=True))
@@ -31,7 +27,6 @@ def interior_air(air):
     return interior
 
 def split_merged_lungs(region):
-    """Erodes the region until it falls apart, then assigns every pixel to the nearest of the two largest pieces."""
     min_piece = region.sum() * MIN_SPLIT_FRACTION
     for iterations in range(3, 30):
         eroded = ndimage.binary_erosion(region, iterations=iterations)
@@ -74,7 +69,6 @@ def extract_lung_mask(air):
     return mask
 
 def close_mask(mask):
-    """Fills the holes and adds a margin, so that nodules at the lung wall stay inside."""
     filled = np.stack([ndimage.binary_fill_holes(m) for m in mask])
     structure = ndimage.generate_binary_structure(3, 1)
     closed = ndimage.binary_closing(filled, structure, iterations=3)

@@ -1,9 +1,3 @@
-"""Collects the LIDC-IDRI reader marks from the XML files into one CSV for label_candidates.py, one row per lesion:
-    seriesuid, coordX, coordY, coordZ   world mm, same frame as annotations.csv
-    mark_type                           nodule_ge3mm, nodule_lt3mm or non_nodule
-    n_readers, n_marks                  distinct readers and raw marks merged into the lesion
-    diameter_mm                         contour extent, only for nodule_ge3mm
-"""
 import re
 import numpy as np
 import pandas as pd
@@ -33,7 +27,6 @@ LOCUS_RE = re.compile("<locus>" + POINT)
 
 
 def scan_geometry():
-    """uid -> origin, spacing, direction"""
     geometry = {}
     for path in glob(f"{MHD_DIR}/subset*/*.mhd"):
         img = sitk.ReadImage(path)
@@ -42,7 +35,6 @@ def scan_geometry():
     return geometry
 
 def parse_marks(text):
-    """(reader, mark_type, points) of every mark in one file, points are (x pixel, y pixel, z mm)."""
     marks = []
     for reader, session in enumerate(SESSION_RE.findall(text)):
         for nodule in NODULE_RE.findall(session):
@@ -60,7 +52,6 @@ def parse_marks(text):
     return marks
 
 def to_world(points, origin, spacing, direction):
-    """Centroid and extent in world mm. The direction matters: 14 scans are rotated by 180 degrees in-plane."""
     index = np.array(points, dtype=float)
     index[:, 2] = (index[:, 2] - origin[2]) / spacing[2]
     world = origin + (direction @ (spacing * index).T).T
@@ -68,7 +59,6 @@ def to_world(points, origin, spacing, direction):
     return world.mean(axis=0), extent
 
 def merge_marks(marks):
-    """Single-link merge of the (reader, centroid, extent) marks of one type in one scan."""
     coords = np.array([m[1] for m in marks])
     used = np.zeros(len(marks), dtype=bool)
     lesions = []
@@ -91,7 +81,6 @@ def merge_marks(marks):
     return lesions
 
 def check_coordinates(lesions):
-    """Lesions of >= 3 readers should fall on the nodules of annotations.csv."""
     annotations = dict(list(pd.read_csv(ANNOTATIONS_CSV).groupby('seriesuid')))
     consensus = lesions[(lesions.mark_type == 'nodule_ge3mm') & (lesions.n_readers >= 3)]
     matched = 0
