@@ -1,0 +1,9 @@
+# Python 3.12
+numpy==2.2.6
+pandas==2.3.1
+scipy
+SimpleITK==2.5.6
+tqdm
+torch==2.7.1        # CUDA 12.8 build: pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cu128
+monai[itk,nibabel]==1.5.2        # only for src/evaluation/lndb_retinanet.py
+huggingface_hub        # downloads the MONAI RetinaNet bundle
