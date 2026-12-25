@@ -1,4 +1,3 @@
-"""SimMIM pre-training of the LightVT3D encoder. Run from the parent folder: python -m pretraining.main"""
 import json
 import torch
 import numpy as np
